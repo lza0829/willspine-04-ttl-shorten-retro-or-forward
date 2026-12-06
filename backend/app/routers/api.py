@@ -28,6 +28,10 @@ class FlushIn(BaseModel):
     投递ID: int
 
 
+class TrialWillIn(BaseModel):
+    遗言ID: int
+
+
 class VoidIn(BaseModel):
     投递ID: int
     原因: str = "作废"
@@ -39,7 +43,9 @@ class ReconnectIn(BaseModel):
 
 
 class PolicyIn(BaseModel):
+    端ID: int = 1
     TTL秒: int | None = None
+    改短推进: str | None = None
     自动投递: str | None = None
     重连作废: str | None = None
     冻结: str | None = None
@@ -58,6 +64,12 @@ class HalfFinishIn(BaseModel):
 class VerifyIn(BaseModel):
     端ID: int = 1
     种类: str = "会话册"
+    投影: str
+
+
+class NoteIn(BaseModel):
+    端ID: int = 1
+    主题: str
     投影: str
 
 
@@ -96,6 +108,11 @@ def offline(body: OfflineIn):
     return S.mark_offline(body.会话ID, body.异常)
 
 
+@router.post("/遗言格/试推进")
+def trial_will(body: TrialWillIn):
+    return S.trial_will_advance(body.遗言ID)
+
+
 @router.get("/投递廊")
 def deliveries(端ID: int | None = None):
     return {"列表": S.list_deliveries(端ID)}
@@ -104,6 +121,11 @@ def deliveries(端ID: int | None = None):
 @router.post("/投递廊/冲")
 def flush(body: FlushIn):
     return S.flush_delivery(body.投递ID)
+
+
+@router.post("/投递廊/试冲")
+def trial_flush(body: FlushIn):
+    return S.trial_flush_delivery(body.投递ID)
 
 
 @router.post("/投递廊/废")
@@ -122,14 +144,16 @@ def reconnect(body: ReconnectIn):
 
 
 @router.get("/规钉页")
-def policy_get():
-    return S.get_policy()
+def policy_get(端ID: int = 1):
+    return S.get_policy(端ID)
 
 
 @router.post("/规钉页")
 def policy_set(body: PolicyIn):
     return S.set_policy(
+        device_id=body.端ID,
         ttl_sec=body.TTL秒,
+        shorten_scope=body.改短推进,
         auto_fire=body.自动投递,
         void_on_reconnect=body.重连作废,
         freeze=body.冻结,

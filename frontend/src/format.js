@@ -13,6 +13,8 @@ export function formatResult(data) {
   if (data.结果 != null) lines.push(`结果：${data.结果}`);
   if (data.说明 != null) lines.push(`说明：${data.说明}`);
   if (data.原因 != null) lines.push(`原因：${data.原因}`);
+  if (data.可推进 != null) lines.push(`可推进：${data.可推进}${data.可推进旁读 ? `（${data.可推进旁读}）` : ""}`);
+  if (data.适用秒 != null) lines.push(`适用秒：${data.适用秒}${data.尺子 ? ` · 尺子：${data.尺子}` : ""}`);
 
   if (data.旧会话 != null) lines.push(`旧会话：${data.旧会话}`);
   if (data.新会话 && typeof data.新会话 === "object") {
@@ -61,7 +63,7 @@ export function formatResult(data) {
     lines.push(`投影 ${data.id} · ${data.kind} · ${data.projection}`);
   } else if (data.id != null && data.ttl_sec != null) {
     lines.push(
-      `规钉已存 · TTL ${data.ttl_sec}秒 · 自动投递 ${data.auto_fire} · 重连作废 ${data.void_on_reconnect} · 冻结 ${data.freeze}`
+      `规钉已存 · 端${data.端ID} 存活秒 ${data.ttl_sec}秒 · 改短推进 ${data.shorten_scope} · 保存界标 ${data.ttl_changed_at} · 自动投递 ${data.auto_fire} · 重连作废 ${data.void_on_reconnect} · 冻结 ${data.freeze}`
     );
   }
 
